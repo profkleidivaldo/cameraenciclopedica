@@ -5,7 +5,7 @@
 const CONFIG = {
   // Cole entre as aspas o endereço do seu Web App do Apps Script
   // (termina com /exec). Veja o passo a passo no LEIA-ME.md.
-  API_URL: "https://script.google.com/macros/s/AKfycby7_79MvesCGyHg1p8LA749IQtm1HVi1L3YeQ-uYK0ZdvNF6wByLKFXkq33RECLikpx_A/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbxPHEGX0MAEylFl55ZoLTRc6xsUrgwx_Nb2FdeOfeE-RzQxiyF9vzPJI_pLZPgKGGLXVQ/exec",
 
   // A foto é reduzida automaticamente antes de enviar (o estudante não vê nada disso).
   // Lado maior da imagem, em pixels:
