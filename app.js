@@ -444,10 +444,46 @@ function renderGrade() {
   }
 }
 
-function abrirDetalhe(e) {
+// Compara termos ignorando maiúsculas, acentos, hífens e plural simples
+// ("Lagartas" encontra o verbete "Lagarta").
+function chaveTermo(s) {
+  return normalizar(s)
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(" ")
+    .map((p) => (p.length > 3 && p.endsWith("s") ? p.slice(0, -1) : p))
+    .join(" ");
+}
+
+// Procura, entre os verbetes já publicados, um cujo título combine com o termo.
+// A lista vem do mais novo para o mais antigo; vale o mais recente.
+function acharVerbete(termo, atual) {
+  const k = chaveTermo(termo);
+  if (!k) return null;
+  return (estado.entradas || []).find(
+    (x) => x.id !== atual.id && chaveTermo((x.verbete && x.verbete.titulo) || x.titulo) === k
+  ) || null;
+}
+
+function abrirDetalhe(e, { voltando = false } = {}) {
+  if (!voltando) estado.historico = estado.historico || [];
   const v = e.verbete || {};
   const corpo = $("#detalhe-corpo");
   corpo.replaceChildren();
+
+  if (estado.historico && estado.historico.length) {
+    const anterior = estado.historico[estado.historico.length - 1];
+    corpo.append(
+      el("button", {
+        class: "btn btn-secundario btn-pequeno voltar",
+        type: "button",
+        onclick: () => {
+          estado.historico.pop();
+          abrirDetalhe(anterior, { voltando: true });
+        },
+      }, "← Voltar para " + ((anterior.verbete && anterior.verbete.titulo) || anterior.titulo))
+    );
+  }
 
   const url = urlImagem(e.imagem_id, 1000);
   if (url) corpo.append(el("img", { class: "detalhe-img", src: url, alt: "Foto: " + (v.titulo || e.titulo), referrerpolicy: "no-referrer" }));
@@ -469,9 +505,22 @@ function abrirDetalhe(e) {
   }
 
   if (v.ver_tambem && v.ver_tambem.length) {
+    const chips = v.ver_tambem.map((t) => {
+      const destino = acharVerbete(t, e);
+      if (!destino) return el("span", { class: "chip", text: t });
+      return el("button", {
+        class: "chip chip-link",
+        type: "button",
+        title: "Abrir o verbete " + ((destino.verbete && destino.verbete.titulo) || destino.titulo),
+        onclick: () => {
+          estado.historico.push(e);
+          abrirDetalhe(destino);
+        },
+      }, "🔗 " + t);
+    });
     corpo.append(
       el("h3", { class: "secao-titulo", text: "Ver também" }),
-      el("div", { class: "chips" }, v.ver_tambem.map((t) => el("span", { class: "chip", text: t })))
+      el("div", { class: "chips" }, chips)
     );
   }
 
@@ -487,7 +536,8 @@ function abrirDetalhe(e) {
     })
   );
 
-  $("#detalhe").showModal();
+  const janela = $("#detalhe");
+  if (!janela.hasAttribute("open")) janela.showModal();
   $("#detalhe .dialog-corpo").scrollTop = 0;
 }
 
@@ -539,6 +589,7 @@ function iniciar() {
   });
 
   const janela = $("#detalhe");
+  janela.addEventListener("close", () => { estado.historico = []; });
   $("#detalhe-fechar").addEventListener("click", () => janela.close());
   janela.addEventListener("click", (ev) => { if (ev.target === janela) janela.close(); });
 
