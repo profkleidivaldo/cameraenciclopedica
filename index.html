@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Câmera Enciclopédica</title>
+  <meta name="description" content="Fotografe objetos, animais e plantas e escreva verbetes de enciclopédia com ajuda da inteligência artificial.">
+  <meta name="theme-color" content="#0e6e5c">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Enciclopédia">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <h1>📷 Câmera Enciclopédica</h1>
+    <p class="sub">Fotografe, descubra e escreva um verbete!</p>
+  </header>
+
+  <div id="offline" class="faixa" hidden>📡 Sem internet. Conecte-se para criar e enviar verbetes.</div>
+
+  <main>
+    <div id="aviso-config" class="aviso" hidden>
+      <strong>⚙️ Falta configurar o aplicativo.</strong>
+      <p>Cole o endereço do Apps Script no arquivo <code>config.js</code>. O passo a passo está no LEIA-ME.</p>
+    </div>
+
+    <!-- 1. FOTO -->
+    <section id="view-foto" class="view ativa">
+      <div class="cartao">
+        <div id="previa-area" class="previa vazia">
+          <img id="previa" alt="Prévia da sua foto" hidden>
+          <p id="previa-vazia">Nenhuma foto ainda</p>
+        </div>
+        <div class="botoes-foto">
+          <label class="btn btn-grande btn-primario" for="input-camera">📷 Tirar foto</label>
+          <input id="input-camera" type="file" accept="image/*" capture="environment" hidden>
+          <label class="btn btn-secundario" for="input-galeria">🖼️ Escolher uma foto do celular</label>
+          <input id="input-galeria" type="file" accept="image/*" hidden>
+        </div>
+      </div>
+
+      <div id="erro-foto" class="erro" role="alert" hidden></div>
+
+      <form id="form-foto" class="cartao" autocomplete="off">
+        <label>Seu nome
+          <input id="campo-nome" type="text" required maxlength="60" placeholder="Ex.: Ana">
+        </label>
+        <label>Sua turma <span class="opc">(opcional)</span>
+          <input id="campo-turma" type="text" maxlength="30" placeholder="Ex.: 5º ano A">
+        </label>
+        <label>Você sabe o que é? <span class="opc">(opcional)</span>
+          <input id="campo-dica" type="text" maxlength="80" placeholder="Ex.: uma borboleta">
+        </label>
+        <button id="btn-criar" type="submit" class="btn btn-grande btn-primario" disabled>✨ Criar verbete</button>
+        <p class="dica-pequena">Fotografe um bicho, uma planta ou um objeto. Não fotografe pessoas.</p>
+      </form>
+    </section>
+
+    <!-- 2. CARREGANDO -->
+    <section id="view-carregando" class="view">
+      <div class="cartao centro">
+        <div class="lupa" aria-hidden="true">🔍</div>
+        <h2>Pesquisando…</h2>
+        <p id="carregando-msg" class="muted" role="status">Olhando a foto com atenção…</p>
+        <div class="barra"><div class="barra-fill"></div></div>
+      </div>
+    </section>
+
+    <!-- 3. REVISÃO -->
+    <section id="view-revisao" class="view">
+      <div class="aviso">
+        <strong>⚠️ A inteligência artificial pode errar!</strong>
+        <p>Leia tudo com atenção. Se algo estiver errado ou estranho, corrija. Você é o autor deste verbete.</p>
+      </div>
+
+      <article class="cartao verbete">
+        <img id="rev-foto" alt="Sua foto">
+        <div id="rev-incerteza" class="incerteza" hidden></div>
+
+        <label>Título do verbete
+          <input id="rev-titulo" type="text" maxlength="80">
+        </label>
+        <p id="rev-categoria" class="categoria"></p>
+
+        <label id="rev-cientifico-box" hidden>Nome científico
+          <input id="rev-cientifico" type="text" maxlength="80">
+        </label>
+
+        <label>O que é?
+          <textarea id="rev-definicao" rows="3"></textarea>
+        </label>
+
+        <div id="rev-secoes"></div>
+
+        <div id="rev-vertambem-box" hidden>
+          <h3>Ver também</h3>
+          <div id="rev-vertambem" class="chips"></div>
+        </div>
+
+        <div id="rev-conferir-box" class="conferir" hidden>
+          <h3>🔎 Para conferir em livros e sites confiáveis</h3>
+          <ul id="rev-conferir"></ul>
+        </div>
+      </article>
+
+      <div class="cartao">
+        <label class="check">
+          <input id="rev-ok" type="checkbox">
+          <span>Eu li o verbete inteiro e conferi se está certo.</span>
+        </label>
+        <button id="btn-enviar" type="button" class="btn btn-grande btn-primario" disabled>📚 Enviar para a Enciclopédia</button>
+        <button id="btn-refazer" type="button" class="btn btn-secundario">🔄 Não é isso! Tentar de novo</button>
+        <button id="btn-descartar" type="button" class="btn btn-texto">Descartar e começar de novo</button>
+      </div>
+    </section>
+
+    <!-- 4. SUCESSO -->
+    <section id="view-sucesso" class="view">
+      <div class="cartao centro">
+        <div class="grande" aria-hidden="true">🎉</div>
+        <h2>Verbete enviado!</h2>
+        <p>Seu verbete já faz parte da Enciclopédia, com a sua foto e o seu nome como autor.</p>
+        <button id="btn-novo" type="button" class="btn btn-grande btn-primario">📷 Fotografar outra coisa</button>
+        <button id="btn-ver" type="button" class="btn btn-secundario">📚 Ver a Enciclopédia</button>
+      </div>
+    </section>
+
+    <!-- 5. ENCICLOPÉDIA -->
+    <section id="view-enciclopedia" class="view">
+      <div class="cartao barra-busca">
+        <input id="busca" type="search" placeholder="🔎 Procurar verbetes" aria-label="Procurar na enciclopédia">
+        <button id="btn-atualizar" type="button" class="btn btn-secundario btn-pequeno" aria-label="Atualizar">🔄</button>
+      </div>
+      <p id="enc-status" class="centro muted" role="status"></p>
+      <div id="grade" class="grade"></div>
+    </section>
+  </main>
+
+  <nav class="abas" aria-label="Menu principal">
+    <button type="button" data-aba="foto" class="ativa">📷<span>Fotografar</span></button>
+    <button type="button" data-aba="enciclopedia">📚<span>Enciclopédia</span></button>
+  </nav>
+
+  <dialog id="detalhe" aria-label="Verbete">
+    <div class="dialog-corpo">
+      <button id="detalhe-fechar" type="button" class="fechar" aria-label="Fechar">✕</button>
+      <article id="detalhe-corpo" class="verbete"></article>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
