@@ -11,6 +11,7 @@ const estado = {
   fluxo: "foto",    // "foto" | "carregando" | "revisao" | "sucesso"
   fotoBase64: null,
   fotoUrl: null,
+  carimbo: null,    // aprovação da foto emitida pelo servidor
   verbeteIA: null,
   idEnvio: null,
   enviando: false,
@@ -276,6 +277,7 @@ async function criarVerbete(ev) {
       },
     });
     parar();
+    estado.carimbo = r.carimbo || null;
     prepararRevisao(r.verbete);
     irParaFluxo("revisao");
   } catch (e) {
@@ -362,6 +364,7 @@ async function enviarVerbete() {
       corpo: {
         action: "salvar",
         id_envio: estado.idEnvio,
+        carimbo: estado.carimbo,
         autor: $("#campo-nome").value.trim(),
         turma: $("#campo-turma").value.trim(),
         dica: $("#campo-dica").value.trim(),
@@ -395,6 +398,7 @@ function reiniciar({ manterFoto = false } = {}) {
   }
   estado.verbeteIA = null;
   estado.idEnvio = null;
+  estado.carimbo = null;
   limparErro();
   atualizarBotaoCriar();
 }

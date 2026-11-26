@@ -1,7 +1,7 @@
 /* Service worker: deixa o app instalável e abrindo rápido.
    Se você alterar algum arquivo do site, troque o número da versão abaixo
    para os celulares baixarem a versão nova. */
-const VERSAO = "camera-enciclopedica-v2";
+const VERSAO = "camera-enciclopedica-v3";
 
 const ARQUIVOS = [
   "./",
